@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capital Económico SMA — Datos Reales 2025</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mag:#C2185B; --fuc:#E91E8C; --cel:#29B6F6; --nav:#0D2B6B;
+  --ros:#F48FB1; --gris:#ECEFF1; --gmed:#90A4AE; --gos:#546E7A;
+  --bg:#F0F4F8; --card:#FFFFFF; --card2:#F7FAFD; --brd:#D8E3EE;
+  --txt:#0D2B6B; --txt2:#546E7A; --txt3:#90A4AE;
+  --mono:'Rajdhani',sans-serif; --sans:'Source Sans 3',sans-serif;
+  --sh1:0 2px 12px rgba(13,43,107,.08);
+  --sh2:0 6px 28px rgba(13,43,107,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:14px}
+
+/* TOPBAR */
+.topbar{background:linear-gradient(135deg,var(--nav) 0%,#1a3a88 50%,#112070 100%);
+  padding:0 32px;height:64px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:200;
+  box-shadow:0 4px 24px rgba(13,43,107,.35);}
+.topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;
+  height:3px;background:linear-gradient(90deg,var(--mag),var(--fuc),var(--cel),var(--ros))}
+.brand{display:flex;align-items:center;gap:16px}
+.brand-logo{width:42px;height:42px;border-radius:9px;
+  background:linear-gradient(135deg,var(--mag),var(--fuc));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:700;color:#fff;font-size:13px;
+  letter-spacing:1px;box-shadow:0 2px 12px rgba(194,24,91,.4)}
+.brand-title{font-family:var(--mono);font-weight:700;color:#fff;font-size:17px;letter-spacing:.5px}
+.brand-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.top-pills{display:flex;gap:8px}
+.pill{padding:5px 14px;border-radius:20px;font-size:11px;
+  font-family:var(--mono);font-weight:600;letter-spacing:.5px}
+.p-live{background:rgba(41,182,246,.2);color:var(--cel);border:1px solid rgba(41,182,246,.3)}
+.p-mg{background:rgba(233,30,140,.2);color:var(--ros);border:1px solid rgba(233,30,140,.3)}
+.p-norm{background:rgba(255,255,255,.1);color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.15)}
+
+/* YEAR BAR */
+.year-bar{background:linear-gradient(135deg,#0a2058,#162f6f);
+  padding:14px 32px;display:flex;align-items:center;gap:20px;
+  border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap;}
+.yb-label{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.4);
+  text-transform:uppercase;letter-spacing:2px;white-space:nowrap}
+.ytabs{display:flex;gap:8px}
+.ytab{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  border-radius:8px;padding:8px 22px;cursor:pointer;
+  font-family:var(--mono);font-size:15px;font-weight:600;
+  color:rgba(255,255,255,.45);transition:all .22s;letter-spacing:.5px}
+.ytab:hover{background:rgba(233,30,140,.12);border-color:rgba(233,30,140,.3);
+  color:var(--ros);transform:translateY(-1px)}
+.ytab.active{background:linear-gradient(135deg,var(--mag),var(--fuc));
+  border-color:var(--fuc);color:#fff;
+  box-shadow:0 4px 20px rgba(233,30,140,.35);transform:translateY(-2px)}
+.ytab.active::after{content:'';position:absolute;bottom:-15px;left:50%;
+  transform:translateX(-50%);width:0;height:0;
+  border-left:7px solid transparent;border-right:7px solid transparent;
+  border-top:7px solid var(--fuc)}
+.ytab{position:relative}
+.cmp-wrap{margin-left:auto;display:flex;align-items:center;gap:10px}
+.cmp-lbl{font-size:10px;color:rgba(255,255,255,.4);font-family:var(--mono)}
+.cmp-btn{padding:6px 14px;border-radius:6px;border:1px solid rgba(41,182,246,.25);
+  background:rgba(41,182,246,.08);color:rgba(41,182,246,.7);
+  cursor:pointer;font-size:11px;font-family:var(--mono);font-weight:600;transition:all .2s}
+.cmp-btn.on{background:rgba(41,182,246,.2);border-color:var(--cel);color:var(--cel)}
+
+/* MAIN */
+.main{padding:22px 32px;max-width:1600px;margin:0 auto}
+.sec{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--txt3);
+  margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.sec::after{content:'';flex:1;height:1px;background:var(--brd)}
+.sec-ic{width:20px;height:20px;border-radius:4px;
+  background:linear-gradient(135deg,var(--mag),var(--fuc));
+  display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0}
+
+/* TREND STRIP */
+.trend-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.tcell{background:var(--card);border:1px solid var(--brd);border-radius:10px;
+  padding:14px 18px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.tcell::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--tc,var(--brd))}
+.tcell:hover{border-color:var(--mag);box-shadow:var(--sh1);transform:translateY(-2px)}
+.tcell.sel{border-color:var(--mag);box-shadow:0 4px 20px rgba(194,24,91,.15)}
+.tcell.sel::before{background:linear-gradient(90deg,var(--mag),var(--fuc))}
+.tc-yr{font-family:var(--mono);font-size:11px;color:var(--txt3);margin-bottom:4px}
+.tc-ce{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--nav)}
+.tc-sub{font-size:10px;color:var(--txt3);margin-top:4px}
+.tc-d{font-size:10px;font-family:var(--mono);font-weight:600;margin-top:3px}
+
+/* KPI STRIP */
+.kpi-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:13px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--brd);border-top:3px solid var(--kc,var(--nav));
+  border-radius:12px;padding:16px 18px;box-shadow:var(--sh1);
+  transition:all .22s;cursor:default;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;right:0;width:55px;height:55px;
+  border-radius:0 12px 0 55px;background:var(--kc,var(--nav));opacity:.05}
+.kpi:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.kpi-lbl{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--txt3);margin-bottom:7px;font-weight:600}
+.kpi-val{font-family:var(--mono);font-size:19px;font-weight:700;
+  color:var(--kc,var(--nav));line-height:1}
+.kpi-sub{font-size:9px;color:var(--txt3);margin-top:5px}
+.kpi-d{font-size:10px;margin-top:4px;font-weight:600;font-family:var(--mono)}
+.dup{color:#22c55e}.ddn{color:var(--mag)}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--nav) 0%,#1a3a88 40%,#2a1565 100%);
+  border-radius:14px;padding:26px 34px;
+  display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr;gap:24px;
+  margin-bottom:20px;position:relative;overflow:hidden;box-shadow:var(--sh2)}
+.hero::before{content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.015'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--mag),var(--fuc),var(--cel))}
+.hm-eye{font-size:9px;text-transform:uppercase;letter-spacing:2px;
+  color:rgba(255,255,255,.4);margin-bottom:7px;font-weight:600}
+.hm-val{font-family:var(--mono);font-size:40px;font-weight:700;color:#fff;line-height:1;margin-bottom:5px}
+.hm-form{font-size:11px;color:rgba(255,255,255,.45);font-family:var(--mono)}
+.hm-form span{color:var(--cel)}
+.hdiv{width:1px;background:rgba(255,255,255,.1)}
+.hs-lbl{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;
+  color:rgba(255,255,255,.38);margin-bottom:5px;font-weight:600}
+.hs-val{font-family:var(--mono);font-size:22px;font-weight:700;line-height:1;margin-bottom:3px}
+.hs-sub{font-size:10px;color:rgba(255,255,255,.38)}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--brd);border-radius:12px;
+  padding:20px;box-shadow:var(--sh1)}
+.ct{font-family:var(--mono);font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;color:var(--nav);
+  margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.cdot{width:8px;height:8px;border-radius:50%}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.gw{display:grid;grid-template-columns:3fr 2fr;gap:18px}
+.gw2{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+.gap{margin-bottom:20px}
+
+/* FÓRMULA CARDS */
+.fcards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fcard{background:var(--card2);border:1px solid var(--brd);
+  border-radius:10px;padding:14px 16px;transition:border-color .2s}
+.fcard.hl{border-color:var(--cel);background:rgba(41,182,246,.04)}
+.fcard:hover{border-color:var(--ros)}
+.fn{font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.feq{font-family:var(--mono);font-size:11px;color:var(--mag);line-height:1.7}
+.fval{font-family:var(--mono);font-size:18px;font-weight:700;margin-top:7px}
+.finp{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}
+.fi{font-size:10px;color:var(--txt3)}
+.fi b{font-family:var(--mono);color:var(--nav);font-weight:600}
+
+/* TRAMOS */
+.ttbl{width:100%;border-collapse:collapse;font-size:12px}
+.ttbl th{padding:8px 12px;background:var(--card2);color:var(--txt3);
+  font-size:9px;text-transform:uppercase;letter-spacing:1px;
+  border-bottom:2px solid var(--brd);text-align:left}
+.ttbl td{padding:10px 12px;border-bottom:1px solid var(--brd)}
+.ttbl tr.act td{background:rgba(194,24,91,.04)}
+.ttbl tr.act td:first-child{border-left:3px solid var(--mag)}
+.tbg{display:inline-block;font-family:var(--mono);font-size:10px;
+  padding:3px 9px;border-radius:4px;font-weight:700}
+.atag{color:var(--mag);font-size:10px;font-weight:700;font-family:var(--mono)}
+
+/* METER */
+.meter{margin-top:14px}
+.mhdr{display:flex;justify-content:space-between;font-size:10px;color:var(--txt3);margin-bottom:5px}
+.mtrack{height:10px;background:var(--card2);border-radius:5px;overflow:hidden;border:1px solid var(--brd)}
+.mfill{height:100%;border-radius:5px;
+  background:linear-gradient(90deg,var(--nav),var(--cel));
+  transition:width 1s cubic-bezier(.4,0,.2,1)}
+
+/* GAUGE */
+.gwrap{display:flex;flex-direction:column;align-items:center;padding:6px 0 10px}
+.gnum{font-family:var(--mono);font-size:36px;font-weight:700;color:var(--nav);margin-top:4px}
+.glbl{font-size:10px;color:var(--txt3);letter-spacing:1px;text-transform:uppercase}
+.ilmr{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--brd);
+  font-size:11px;align-items:center}
+.ilmr:last-child{border-bottom:none}
+.ilmr.cur{background:rgba(194,24,91,.04);border-radius:8px;padding:9px 10px;margin:0 -10px}
+.icond{font-family:var(--mono);color:var(--mag);font-size:11px;width:80px;flex-shrink:0;font-weight:700}
+.idot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* STEP */
+.step{background:var(--card2);border:1px solid var(--brd);
+  border-left:3px solid var(--cel);border-radius:0 8px 8px 0;
+  padding:12px 16px;margin-top:10px;font-family:var(--mono);font-size:11px;
+  color:var(--mag);line-height:2.1}
+.step b{color:var(--nav)}
+
+/* LC CELLS */
+.lc-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:10px}
+.lcc{background:var(--card2);border:1px solid var(--brd);
+  border-radius:7px;padding:7px 4px;text-align:center;transition:all .2s}
+.lcc:hover{border-color:var(--cel);transform:translateY(-2px)}
+.lcc.ov{border-color:rgba(194,24,91,.3)}
+.lyr{font-size:8px;color:var(--txt3)}
+.lbw{height:32px;background:var(--gris);border-radius:3px;
+  margin:4px 0;display:flex;align-items:flex-end;overflow:hidden}
+.lb{width:100%;border-radius:3px;transition:height .8s ease}
+.lv{font-family:var(--mono);font-size:8px;color:var(--mag)}
+.lv.ok{color:var(--cel)}
+
+/* COMPARE */
+.cmp-panel{display:none}
+.cmp-panel.show{display:block}
+
+/* TABS */
+.tabs{display:flex;gap:4px;margin-bottom:14px;
+  border-bottom:2px solid var(--brd);padding-bottom:0}
+.tab{padding:8px 16px;cursor:pointer;font-size:12px;font-family:var(--mono);
+  font-weight:600;color:var(--txt3);transition:all .2s;
+  border-bottom:2px solid transparent;margin-bottom:-2px}
+.tab:hover{color:var(--nav)}
+.tab.on{color:var(--mag);border-bottom-color:var(--mag)}
+
+/* CUENTAS */
+.ctwrap{max-height:230px;overflow-y:auto}
+.ct2{width:100%;border-collapse:collapse;font-size:11px}
+.ct2 th{position:sticky;top:0;padding:7px 10px;background:var(--card2);
+  color:var(--txt3);font-size:9px;text-transform:uppercase;letter-spacing:1px;
+  border-bottom:2px solid var(--brd)}
+.ct2 td{padding:6px 10px;border-bottom:1px solid rgba(216,227,238,.5)}
+.ct2 tr:hover td{background:rgba(41,182,246,.03)}
+.cbg{display:inline-block;font-family:var(--mono);font-size:9px;
+  padding:2px 7px;border-radius:3px;font-weight:700}
+
+.s-legend{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap}
+.sli{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--txt3)}
+.sld{width:10px;height:10px;border-radius:50%}
+.yrf{padding:4px 12px;border-radius:5px;font-size:11px;font-family:var(--mono);
+  font-weight:600;cursor:pointer;border:1px solid var(--brd);
+  background:var(--card2);color:var(--txt3);transition:all .18s;letter-spacing:.3px}
+.yrf:hover{border-color:var(--cel);color:var(--cel)}
+.yrf.on{background:linear-gradient(135deg,var(--nav),var(--cel));
+  border-color:var(--cel);color:#fff}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--card2)}
+::-webkit-scrollbar-thumb{background:var(--brd);border-radius:3px}
+
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fa{animation:fu .4s ease forwards;opacity:0}
+.d1{animation-delay:.05s}.d2{animation-delay:.1s}
+.d3{animation-delay:.15s}.d4{animation-delay:.2s}
+.d5{animation-delay:.25s}.d6{animation-delay:.3s}
+
+@media(max-width:1100px){
+  .kpi-strip,.trend-strip{grid-template-columns:repeat(2,1fr)}
+  .hero{grid-template-columns:1fr 1fr}
+  .hdiv{display:none}
+  .g2,.g3,.gw,.gw2,.fcards{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-logo">SMA</div>
+    <div>
+      <div class="brand-title">Capital Económico — Riesgo Operacional</div>
+      <div class="brand-sub">Resolución SB-SRO-2024-0151-M · CRE50 Basilea III · Datos Reales</div>
+    </div>
+  </div>
+  <div class="top-pills">
+    <div class="pill p-live" id="tp-yr">AÑO 2025</div>
+    <div class="pill p-mg" id="tp-tramo">TRAMO 3</div>
+    <div class="pill p-norm">ILM = 0.7249</div>
+  </div>
+</div>
+
+<!-- YEAR BAR -->
+<div class="year-bar">
+  <span class="yb-label">Período de Valuación</span>
+  <div class="ytabs" id="ytabs">
+    <div class="ytab" data-yr="2023" onclick="setYear(2023)">2023</div>
+    <div class="ytab" data-yr="2024" onclick="setYear(2024)">2024</div>
+    <div class="ytab active" data-yr="2025" onclick="setYear(2025)">2025</div>
+  </div>
+  <div class="cmp-wrap" style="display:none"></div>
+</div>
+
+<div class="main">
+
+<!-- 1. HERO -->
+<div class="hero gap fa d1" id="hero"></div>
+
+<!-- 2. MAPEO CUENTAS -->
+<div class="sec fa d2"><span class="sec-ic">📋</span>Mapeo Cuentas → Componentes BI (CUENTAS_BI del código)</div>
+<div class="card gap fa d2">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+    <div class="tabs" id="ctabs" style="margin-bottom:0;border-bottom:none">
+      <div class="tab on" onclick="showTab('all')">Todas</div>
+      <div class="tab" onclick="showTab('IL')">IL</div>
+      <div class="tab" onclick="showTab('GI')">GI</div>
+      <div class="tab" onclick="showTab('AI')">AI</div>
+      <div class="tab" onclick="showTab('IH')">IH/GH</div>
+      <div class="tab" onclick="showTab('IO')">IO/GO</div>
+      <div class="tab" onclick="showTab('BCN')">BCN/BCI</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+      <span style="font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:1px">Año saldo</span>
+      <div style="display:flex;gap:4px" id="yr-filter">
+        <div class="yrf on" data-y="all" onclick="setYearFilter('all')">Todos</div>
+        <div class="yrf" data-y="2023" onclick="setYearFilter('2023')">2023</div>
+        <div class="yrf" data-y="2024" onclick="setYearFilter('2024')">2024</div>
+        <div class="yrf" data-y="2025" onclick="setYearFilter('2025')">2025</div>
+      </div>
+    </div>
+  </div>
+  <div style="border-bottom:2px solid var(--brd);margin-bottom:12px"></div>
+  <div class="ctwrap">
+    <table class="ct2" id="ct-table">
+      <thead id="ct-head"></thead>
+      <tbody id="ct-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 3. KPIs -->
+<div class="sec fa d3"><span class="sec-ic">📊</span>Indicadores Clave — <span id="sec-yr">2025</span></div>
+<div class="kpi-strip gap fa d3" id="kpi-strip"></div>
+
+<!-- 4. GAUGE ILM -->
+<div class="sec fa d4"><span class="sec-ic">📐</span>ILM — Internal Loss Multiplier</div>
+<div class="card gap fa d4" style="max-width:520px">
+  <div class="ct"><div class="cdot" style="background:var(--fuc)"></div>Gauge ILM</div>
+  <div class="gwrap">
+    <canvas id="ch-gauge" width="200" height="115"></canvas>
+    <div class="gnum" id="g-num">0.7249</div>
+    <div class="glbl">ILM = ln(e−1+(LC/BIC)^0.8)</div>
+  </div>
+  <div id="ilm-rows"></div>
+</div>
+
+<!-- 5. TRAMOS BIC -->
+<div class="sec fa d5"><span class="sec-ic">📐</span>Tramos Regulatorios BIC</div>
+<div class="card gap fa d5">
+  <div class="ct"><div class="cdot" style="background:var(--mag)"></div>Tabla de Tramos — SB-SRO-2024-0151-M</div>
+  <table class="ttbl" id="tramos-tbl"></table>
+  <div class="meter">
+    <div class="mhdr"><span id="m-txt">BI en escala regulatoria</span><span id="m-rng">Tramo 3</span></div>
+    <div class="mtrack"><div class="mfill" id="bi-meter" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- 6. LC -->
+<div class="sec fa d6"><span class="sec-ic">📉</span>Loss Component (LC) — Ventana 2016–2025</div>
+<div class="card gap fa d6">
+  <div class="ct"><div class="cdot" style="background:var(--cel)"></div>Pérdidas Netas Materiales por Año (umbral USD 100)</div>
+  <canvas id="ch-lc" height="165"></canvas>
+  <div class="lc-grid" id="lc-cells"></div>
+  <div style="display:flex;gap:24px;margin-top:14px;padding-top:12px;border-top:1px solid var(--brd)">
+    <div><div class="fn">Promedio anual</div>
+      <div style="font-family:var(--mono);color:var(--mag);font-size:16px;font-weight:700;margin-top:4px" id="lc-avg-lbl">$873,118</div></div>
+    <div><div class="fn">LC = Prom × 15</div>
+      <div style="font-family:var(--mono);color:var(--nav);font-size:16px;font-weight:700;margin-top:4px" id="lc-tot-lbl">$13,096,775</div></div>
+    <div><div class="fn">Ventana</div>
+      <div style="font-family:var(--mono);color:var(--cel);font-size:16px;font-weight:700;margin-top:4px" id="lc-vent-lbl">2016–2025</div></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ════════════════════════════════════════════════════════════════════════════
+// DATOS REALES — EXTRAÍDOS DEL EXCEL  20260428_Réplica_VRO_...xlsx
+// ════════════════════════════════════════════════════════════════════════════
+const MODEL = {
+  2023:{
+    IL:822608943,GI:308510544,AI:7019584773,ID:8174116,
+    IH:87717114,GH:34831802,IO:1249921,GO:3072291,
+    BCN:0,BCI:1156883,
+    ILDC:166114773,SC:91789207,FC:1156883,
+    BI:259060863,BIC:43959129,
+    LC:13096775.13,avg_lc:873118.342,
+    ILM:0.72487,CE:31867622,
+    tramo:3,CR:null,
+    bic1:31087304,bic2:40309129,bic3:43959129,
+    cap_ai:157940657,margen:514097399,
+    lc_vals:[63902.69,167288.72,383026.39,226928.43,187532.84,528190.88,1540278.82,1122196.12,756831.53,3755007],
+    lc_years:[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025]
+  },
+  2024:{
+    IL:964523124,GI:409762494,AI:8301012267,ID:7839847,
+    IH:92959767,GH:32472071,IO:814354,GO:1127938,
+    BCN:0,BCI:3715666,
+    ILDC:195452470,SC:96087705,FC:3715666,
+    BI:295255841,BIC:50146051,
+    LC:13096775.13,avg_lc:873118.342,
+    ILM:0.71527,CE:35880503,
+    tramo:3,CR:null,
+    bic1:35430701,bic2:44419051,bic3:50146051,
+    cap_ai:186772776,margen:554760630,
+    lc_vals:[63902.69,167288.72,383026.39,226928.43,187532.84,528190.88,1540278.82,1122196.12,756831.53,3755007],
+    lc_years:[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025]
+  },
+  2025:{
+    IL:1034981226,GI:385137800,AI:9327319208,ID:10031894,
+    IH:98259677,GH:42207200,IO:3697689,GO:2540159,
+    BCN:0,BCI:3336500,
+    ILDC:219352909,SC:99157366,FC:2992817,
+    BI:291503322.53,BIC:49320598.06,
+    LC:13096775.13,avg_lc:873118.342,
+    ILM:0.72487222,CE:35751131.59,
+    tramo:3,CR:null,
+    bic1:34980398,bic2:44070598,bic3:49320598,
+    cap_ai:209864682,margen:649843426,
+    lc_vals:[63902.69,167288.72,383026.39,226928.43,187532.84,528190.88,1540278.82,1122196.12,756831.53,3755007],
+    lc_years:[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025]
+  }
+};
+
+// LC real completa (ventana 2016-2025, fija para todos los años)
+const LC_YEARS = [2016,2017,2018,2019,2020,2021,2022,2023,2024,2025];
+const LC_VALS  = [63902.69,167288.72,383026.39,226928.43,187532.84,528190.88,1540278.82,1122196.12,756831.53,3755007];
+const LC_AVG   = 873118.342;
+
+const CUENTAS=[
+  ['5101','IL','Depósitos','P&L',1698307,4614569,2190677],
+  ['5103','IL','Int. y desc. inversiones','P&L',52110427,59918910,90618347],
+  ['5104','IL','Int. y desc. cartera','P&L',577170730,690936535,718564838],
+  ['5190','IL','Otros int. y descuentos','P&L',0,525797,0],
+  ['5301','IL','Intereses fondos disponibles','P&L',4332121,4685565,6561036],
+  ['5302','IL','Intereses interbancarios','P&L',12182052,13922428,7636570],
+  ['5304','IL','Intereses por inversiones','P&L',2811058,5385396,4137153],
+  ['5305','IL','Otros intereses','P&L',482227,384932,298283],
+  ['5404','IL','Rendimientos inversiones','P&L',3336640,3128811,1064702],
+  ['5406','IL','Intereses cartera hipotecaria','P&L',108666868,116500703,130605442],
+  ['5407','IL','Intereses cartera microcrédito','P&L',34163304,37867688,44980444],
+  ['5601','IL','Intereses otros activos','P&L',1526623,323728,637214],
+  ['5603','IL','Otros rendimientos','P&L',3411,62200,46613],
+  ['5604','IL','Intereses cuotas de participación','P&L',21467522,20969866,26497409],
+  ['5690','IL','Otros ingresos financieros','P&L',2657653,5295994,1142498],
+  ['4101','GI','Intereses depósitos a la vista','P&L',207504542,281377539,256636103],
+  ['4103','GI','Intereses depósitos de ahorro','P&L',42856559,68560377,67723193],
+  ['4104','GI','Intereses depósitos especiales','P&L',8795221,8661890,6050005],
+  ['4301','GI','Intereses obligaciones financieras','P&L',437949,451307,519460],
+  ['4302','GI','Intereses oblig. fin. nacionales','P&L',1660691,1237297,266896],
+  ['430390','GI','Otros intereses oblig. fin.','P&L',858222,1002435,867992],
+  ['4306','GI','Intereses oblig. fin. externas','P&L',144120,74028,21606],
+  ['4505','GI','Int. oblig. convertibles','P&L',9213125,9969280,10800588],
+  ['4506','GI','Int. cédulas hipotecarias','P&L',16680109,17766547,18565138],
+  ['4507','GI','Int. notas de crédito','P&L',15335372,16115323,16332746],
+  ['4701','GI','Int. valores en circulación','P&L',723,36474,8688],
+  ['4703','GI','Int. oblig. subordinadas','P&L',2756699,2511190,2113144],
+  ['4790','GI','Otros gastos financieros','P&L',2267065,1998807,5213008],
+  ['1102','AI','Fondos interbancarios vendidos','Balance',341258288,486534497,298492713],
+  ['1103','AI','Fondos interbancarios comprados','Balance',214767814,240949548,470697273],
+  ['1301','AI','Inversiones disponibles venta (corto)','Balance',25498206,3074768,792197],
+  ['1302','AI','Inversiones disponibles venta (largo)','Balance',218954984,266086778,19798502],
+  ['1303','AI','Inversiones mantener al vencimiento','Balance',129567725,75689028,52422243],
+  ['1304','AI','Inversiones disponibles para la venta','Balance',459111271,935784792,987439194],
+  ['1305','AI','Inversiones mantenidas al vencimiento','Balance',0,840952,24700000],
+  ['1306','AI','Inversiones en subsidiarias','Balance',229665172,266282225,326301799],
+  ['1307','AI','Otras inversiones permanentes','Balance',51163946,71418813,99553305],
+  ['1401','AI','Cartera comercial','Balance',2315977351,2662632999,3328747540],
+  ['1402','AI','Cartera consumo','Balance',2052739961,2195674830,2599614661],
+  ['1403','AI','Cartera vivienda','Balance',230622411,231993669,210389737],
+  ['1404','AI','Cartera microempresa','Balance',350870726,419389317,411901082],
+  ['1409','AI','Cartera comercial refinanciada','Balance',8785601,13196302,12810851],
+  ['1410','AI','Cartera consumo refinanciada','Balance',53091648,53537107,51125667],
+  ['1411','AI','Cartera vivienda refinanciada','Balance',8568944,12344503,13958540],
+  ['1412','AI','Cartera microempresa refinanciada','Balance',1953924,6118361,4296811],
+  ['1902','AI','Deudores por aceptación','Balance',157330987,195757032,229664290],
+  ['1901','ID','Acciones y participaciones','Balance',8174116,7839847,10031894],
+  ['5201','IH','Manejo y cobranzas','P&L',661613,51989,96758],
+  ['5204','IH','Servicios fiduciarios','P&L',5620281,5886321,5286230],
+  ['5205','IH','Comisiones por servicios','P&L',3668323,2621540,2450271],
+  ['5290','IH','Otros servicios e ingresos','P&L',77766897,84399917,90426418],
+  ['4201','GH','Servicios bancarios','P&L',2341601,2990016,3658218],
+  ['4205','GH','Comisiones pagadas','P&L',61781,64854,71874],
+  ['4290','GH','Otros gastos servicios','P&L',32428420,29417201,38477108],
+  ['5501','IO','Utilidades en acc. y part.','P&L',1249921,814354,3697689],
+  ['4601','GO','Pérdidas en acc. y part.','P&L',2092381,782153,1999369],
+  ['4602','GO','Pérdidas en venta de activos','P&L',969953,336499,429355],
+  ['4690','GO','Otros gastos operacionales','P&L',9957,9286,111435],
+  ['530305','BCI_ing','Util. neg. valores – cartera inv.','P&L',1363111,4083934,4710153],
+  ['430305','BCI_gst','Perd. neg. valores – cartera inv.','P&L',206228,368268,1373653],
+];
+
+const COMP_CLR={IL:'#0D2B6B',GI:'#C2185B',AI:'#29B6F6',ID:'#22c55e',
+  IH:'#E91E8C',GH:'#F59E0B',IO:'#06B6D4',GO:'#F48FB1',
+  BCN_ing:'#4CAF50',BCN_gst:'#FF7043',BCI_ing:'#7E57C2',BCI_gst:'#FFA726'};
+
+const YEARS=[2023,2024,2025];
+let CY=2025;
+let CH={};
+
+const fmtM=v=>{if(Math.abs(v)>=1e6)return'$'+(v/1e6).toFixed(2)+'M';
+  if(Math.abs(v)>=1e3)return'$'+(v/1e3).toFixed(1)+'K';return'$'+Math.round(v).toLocaleString()};
+const fmt2=v=>'$'+v.toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtN=(v,d=4)=>typeof v==='number'?v.toFixed(d):'N/A';
+const pct=v=>(v*100).toFixed(2)+'%';
+
+function setYear(yr){
+  CY=yr;
+  document.querySelectorAll('.ytab').forEach(t=>t.classList.toggle('active',+t.dataset.yr===yr));
+  document.getElementById('tp-yr').textContent='AÑO '+yr;
+  document.getElementById('sec-yr').textContent=yr;
+  renderAll();
+}
+
+
+
+function renderAll(){
+  const d=MODEL[CY];
+  document.getElementById('tp-tramo').textContent='TRAMO '+d.tramo;
+  renderKPIs(d);
+  renderHero(d);
+  renderTramos(d);
+  renderLC(d);
+  renderGauge(d);
+  buildCuentas();
+  setTimeout(()=>{
+    const pct2=Math.min(d.BI/2e8*100,100);
+    document.getElementById('bi-meter').style.width=pct2+'%';
+  },400);
+}
+
+// ── CUENTAS ───────────────────────────────────────────────────────────────────
+function renderKPIs(d){
+  const prev=MODEL[CY-1];
+  const dlt=(p,c)=>prev&&p?((c-p)/p*100):null;
+  const ks=[
+    {l:'BI — Business Indicator',v:fmt2(d.BI),s:'ILDC+SC+FC · Prom.3 años',kc:'var(--nav)',dt:dlt(prev?.BI,d.BI)},
+    {l:'BIC — Tramo '+d.tramo,v:fmt2(d.BIC),s:'Coef.12%+15%+18% acum.',kc:'var(--cel)',dt:dlt(prev?.BIC,d.BIC)},
+    {l:'LC — Loss Component',v:fmt2(d.LC),s:'Prom.'+fmtM(d.avg_lc)+' × 15',kc:'var(--mag)',dt:dlt(prev?.LC,d.LC)},
+    {l:'ILM',v:fmtN(d.ILM,6),s:'ln(e−1+(LC/BIC)^0.8)',kc:'var(--fuc)',dt:dlt(prev?.ILM,d.ILM)},
+    {l:'CE — Capital Económico',v:fmt2(d.CE),s:'BIC × ILM',kc:'var(--mag)',dt:dlt(prev?.CE,d.CE)},
+    {l:'LC / BIC',v:fmtN(d.LC/d.BIC,5),s:'Ratio LC sobre BIC',kc:'var(--nav)',dt:null},
+  ];
+  document.getElementById('kpi-strip').innerHTML=ks.map(k=>`
+    <div class="kpi" style="--kc:${k.kc}">
+      <div class="kpi-lbl">${k.l}</div>
+      <div class="kpi-val">${k.v}</div>
+      <div class="kpi-sub">${k.s}</div>
+      ${k.dt!=null?`<div class="kpi-d ${k.dt>0?'dup':'ddn'}">${k.dt>0?'▲':'▼'} ${Math.abs(k.dt).toFixed(2)}% vs ${CY-1}</div>`:''}
+    </div>`).join('');
+}
+
+// ── HERO ─────────────────────────────────────────────────────────────────────
+function renderHero(d){
+  document.getElementById('hero').innerHTML=`
+    <div>
+      <div class="hm-eye">Capital Económico Final — ${CY}</div>
+      <div class="hm-val">${fmt2(d.CE)}</div>
+      <div class="hm-form">CE = BIC × ILM = <span>${fmt2(d.BIC)}</span> × <span>${fmtN(d.ILM,6)}</span></div>
+    </div>
+    <div class="hdiv"></div>
+    <div>
+      <div class="hs-lbl">Business Indicator</div>
+      <div class="hs-val" style="color:var(--cel)">${fmt2(d.BI)}</div>
+      <div class="hs-sub">ILDC+SC+FC · Prom. 2023·2024·2025</div>
+    </div>
+    <div>
+      <div class="hs-lbl">BIC — Tramo ${d.tramo}</div>
+      <div class="hs-val" style="color:var(--ros)">${fmt2(d.BIC)}</div>
+      <div class="hs-sub">$5M×12% + $95M×15% + exceso×18%</div>
+    </div>
+    <div>
+      <div class="hs-lbl">ILM</div>
+      <div class="hs-val" style="color:#f59e0b">${fmtN(d.ILM,6)}</div>
+      <div class="hs-sub">LC/BIC = ${fmtN(d.LC/d.BIC,5)} &lt; 1 → CE &lt; BIC</div>
+    </div>`;
+}
+
+// ── TRAMOS ───────────────────────────────────────────────────────────────────
+function renderTramos(d){
+  const t=document.getElementById('tramos-tbl');
+  const row=(tr,rng,coef,bic,act)=>`<tr ${act?'class="act"':''}><td>
+    <span class="tbg" style="background:${act?'rgba(194,24,91,.1)':'#f0f4f8'};color:${act?'var(--mag)':'#90A4AE'}">${tr}</span></td>
+    <td style="color:${act?'var(--nav)':'#90A4AE'}">${rng}</td>
+    <td style="font-family:var(--mono);color:${act?'var(--mag)':'#90A4AE'};font-weight:${act?700:400}">${coef}</td>
+    <td style="font-family:var(--mono);color:${act?'var(--mag)':'#90A4AE'};font-weight:${act?700:400}">${bic}</td>
+    <td>${act?'<span class="atag">▶ ACTIVO</span>':'<span style="color:#D8E3EE">—</span>'}</td></tr>`;
+  t.innerHTML=`<thead><tr>${['Tramo','Rango','Coef.','BIC Calc.','Estado'].map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+  <tbody>
+    ${row(1,'BI ≤ $5M','12%',fmt2(d.bic1),d.tramo===1)}
+    ${row(2,'$5M < BI ≤ $100M','15%',fmt2(d.bic2),d.tramo===2)}
+    ${row(3,'BI > $100M','18%',fmt2(d.bic3),d.tramo===3)}
+  </tbody>`;
+  document.getElementById('m-txt').textContent='BI = '+fmt2(d.BI);
+  document.getElementById('m-rng').textContent='Tramo '+d.tramo+' activo';
+}
+
+// ── LC ────────────────────────────────────────────────────────────────────────
+function renderLC(d){
+  const ctx=document.getElementById('ch-lc').getContext('2d');
+  if(CH.lc)CH.lc.destroy();
+  CH.lc=new Chart(ctx,{type:'bar',data:{
+    labels:LC_YEARS,
+    datasets:[{
+      label:'Pérdida Neta Material',data:LC_VALS,
+      backgroundColor:LC_VALS.map(v=>v>LC_AVG?'rgba(194,24,91,.5)':'rgba(41,182,246,.5)'),
+      borderColor:LC_VALS.map(v=>v>LC_AVG?'#C2185B':'#29B6F6'),
+      borderWidth:1,borderRadius:4,
+    },{label:'Promedio '+fmtM(LC_AVG),data:Array(10).fill(LC_AVG),
+      type:'line',borderColor:'#E91E8C',borderDash:[6,3],
+      borderWidth:2,pointRadius:0,fill:false}]
+  },options:{responsive:true,plugins:{
+    legend:{labels:{color:'#546E7A',font:{size:10}}},
+    tooltip:{callbacks:{label:c=>' '+fmt2(c.raw)}}},
+    scales:{x:{grid:{color:'#ECEFF1'},ticks:{color:'#90A4AE',font:{size:9}}},
+      y:{grid:{color:'#ECEFF1'},ticks:{color:'#90A4AE',callback:v=>fmtM(v)}}}}});
+
+  const maxV=Math.max(...LC_VALS);
+  const cc=document.getElementById('lc-cells');
+  cc.innerHTML='';
+  LC_YEARS.forEach((yr,i)=>{
+    const v=LC_VALS[i],ov=v>LC_AVG,h=Math.round((v/maxV)*30);
+    cc.innerHTML+=`<div class="lcc ${ov?'ov':''}">
+      <div class="lyr">${yr}</div>
+      <div class="lbw"><div class="lb" style="height:${h}px;background:${ov?'linear-gradient(0deg,#C2185B,rgba(194,24,91,.2))':'linear-gradient(0deg,#29B6F6,rgba(41,182,246,.2))'}"></div></div>
+      <div class="lv ${ov?'':'ok'}">${(v/1000).toFixed(0)}K</div>
+    </div>`;
+  });
+  document.getElementById('lc-avg-lbl').textContent=fmt2(LC_AVG);
+  document.getElementById('lc-tot-lbl').textContent=fmt2(d.LC);
+  document.getElementById('lc-vent-lbl').textContent='2016–2025';
+}
+
+// ── GAUGE ILM ─────────────────────────────────────────────────────────────────
+function renderGauge(d){
+  const cv=document.getElementById('ch-gauge');
+  const ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,200,115);
+  const cx=100,cy=105,r=82;
+  ctx.beginPath();ctx.arc(cx,cy,r,Math.PI,2*Math.PI);
+  ctx.strokeStyle='#ECEFF1';ctx.lineWidth=18;ctx.stroke();
+  const p=Math.min((d.ILM-0.5)/1.5,1);
+  const endA=Math.PI+p*Math.PI;
+  const color=d.ILM<0.9?'#22c55e':d.ILM<1.0?'#E91E8C':'#C2185B';
+  ctx.beginPath();ctx.arc(cx,cy,r,Math.PI,endA);
+  ctx.strokeStyle=color;ctx.lineWidth=18;ctx.lineCap='round';ctx.stroke();
+  ctx.fillStyle='#90A4AE';ctx.font='10px Source Sans 3';
+  ctx.textAlign='left';ctx.fillText('0.5',10,cy+6);
+  ctx.textAlign='right';ctx.fillText('2.0',190,cy+6);
+  const gn=document.getElementById('g-num');
+  gn.textContent=fmtN(d.ILM,6);gn.style.color=color;
+
+  document.getElementById('ilm-rows').innerHTML=`
+    <div class="ilmr ${d.ILM<1.0?'cur':''}">
+      <div class="idot" style="background:#22c55e"></div>
+      <div class="icond" style="color:#22c55e">ILM &lt; 1</div>
+      <div style="font-size:11px;color:${d.ILM<1?'var(--nav)':'var(--txt3)'};font-weight:${d.ILM<1?600:400}">
+        ${d.ILM<1?'⭢ CASO ACTUAL: CE &lt; BIC — pérdidas por debajo del estándar':'CE < BIC — pérdidas menores al estándar'}
+      </div>
+    </div>
+    <div class="ilmr">
+      <div class="idot" style="background:var(--fuc)"></div>
+      <div class="icond">ILM = 1</div>
+      <div style="font-size:11px;color:var(--txt3)">Punto neutro · LC = BIC · CE = BIC</div>
+    </div>
+    <div class="ilmr">
+      <div class="idot" style="background:var(--mag)"></div>
+      <div class="icond">ILM &gt; 1</div>
+      <div style="font-size:11px;color:var(--txt3)">Historial adverso · CE &gt; BIC</div>
+    </div>`;
+}
+
+// ── CUENTAS ───────────────────────────────────────────────────────────────────
+let CTAB='all', CYR_FILTER='all';
+
+function showTab(f){
+  CTAB=f;
+  document.querySelectorAll('#ctabs .tab').forEach(t=>{
+    const map={all:'Todas',IL:'IL',GI:'GI',AI:'AI',IH:'IH/GH',IO:'IO/GO',BCN:'BCN/BCI'};
+    t.classList.toggle('on',t.textContent===map[f]);
+  });
+  buildCuentas();
+}
+
+function setYearFilter(y){
+  CYR_FILTER=y;
+  document.querySelectorAll('#yr-filter .yrf').forEach(b=>{
+    b.classList.toggle('on', b.dataset.y===y);
+  });
+  buildCuentas();
+}
+
+function buildCuentas(){
+  const rows=CUENTAS.filter(([,c])=>{
+    if(CTAB==='all') return true;
+    if(CTAB==='IH')  return c==='IH'||c==='GH';
+    if(CTAB==='IO')  return c==='IO'||c==='GO';
+    if(CTAB==='BCN') return c.startsWith('BCN')||c.startsWith('BCI');
+    return c===CTAB;
+  });
+
+  const showYears = CYR_FILTER==='all' ? [2023,2024,2025] : [parseInt(CYR_FILTER)];
+  const idxMap = {2023:4, 2024:5, 2025:6};
+
+  // Header
+  document.getElementById('ct-head').innerHTML=`<tr>
+    <th>Cuenta</th><th>Comp.</th><th>Descripción</th><th>Tipo</th>
+    ${showYears.map(y=>`<th style="text-align:right">Saldo ${y}</th>`).join('')}
+  </tr>`;
+
+  // Rows
+  document.getElementById('ct-body').innerHTML=rows.map(r=>{
+    const [cta,comp,desc,tipo,...saldos]=r;
+    const clr=COMP_CLR[comp]||'#90A4AE';
+    const celdas=showYears.map(y=>{
+      const v=saldos[idxMap[y]-4];
+      const txt=(v===0||v===undefined)?'<span style="color:var(--txt3)">—</span>'
+        :`<span style="font-family:var(--mono);font-size:11px;color:var(--nav)">${fmt2(v)}</span>`;
+      return`<td style="text-align:right;padding:6px 10px">${txt}</td>`;
+    }).join('');
+    return`<tr>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--nav);padding:6px 10px;white-space:nowrap">${cta}</td>
+      <td style="padding:6px 10px"><span class="cbg" style="background:${clr}18;color:${clr}">${comp}</span></td>
+      <td style="color:var(--txt2);padding:6px 10px;font-size:12px">${desc}</td>
+      <td style="padding:6px 10px"><span style="font-size:9px;color:${tipo==='Balance'?'var(--cel)':'var(--fuc)'};background:${tipo==='Balance'?'rgba(41,182,246,.1)':'rgba(233,30,140,.1)'};padding:2px 7px;border-radius:3px;font-family:var(--mono);font-weight:600">${tipo}</span></td>
+      ${celdas}
+    </tr>`;
+  }).join('');
+}
+
+renderAll();
+</script>
+</body>
+</html>
